@@ -26,7 +26,11 @@ import PrescriptionDetail from './pages/patient/PrescriptionDetail.jsx'
 import PrescriptionAnalysis from './pages/patient/PrescriptionAnalysis.jsx'
 import PrescriptionVerification from './pages/patient/PrescriptionVerification.jsx'
 import PrescriptionExplanation from './pages/patient/PrescriptionExplanation.jsx'
-import PatientMedications from './pages/patient/PatientMedications.jsx'
+import MedicationScheduleOverview from './pages/patient/MedicationScheduleOverview.jsx'
+import CreateSchedule from './pages/patient/CreateSchedule.jsx'
+import ScheduleConfirmation from './pages/patient/ScheduleConfirmation.jsx'
+import ScheduleDetails from './pages/patient/ScheduleDetails.jsx'
+import TodaysReminders from './pages/patient/TodaysReminders.jsx'
 import PatientHistory from './pages/patient/PatientHistory.jsx'
 import PatientOrders from './pages/patient/PatientOrders.jsx'
 import PatientVoice from './pages/patient/PatientVoice.jsx'
@@ -87,7 +91,12 @@ function App() {
         <Route path="prescriptions/:id/analysis" element={<PrescriptionAnalysis />} />
         <Route path="prescriptions/:id/verify" element={<PrescriptionVerification />} />
         <Route path="prescriptions/:id/explanation" element={<PrescriptionExplanation />} />
-        <Route path="medications" element={<PatientMedications />} />
+        <Route path="medication-schedule" element={<MedicationScheduleOverview />} />
+        <Route path="medication-schedule/create/:prescriptionId" element={<CreateSchedule />} />
+        <Route path="medication-schedule/:id/confirm" element={<ScheduleConfirmation />} />
+        <Route path="medication-schedule/:id" element={<ScheduleDetails />} />
+        <Route path="medication-reminders" element={<TodaysReminders />} />
+        <Route path="medications" element={<Navigate to="/patient/medication-schedule" replace />} />
         <Route path="history" element={<PatientHistory />} />
         <Route path="orders" element={<PatientOrders />} />
         <Route path="voice" element={<PatientVoice />} />

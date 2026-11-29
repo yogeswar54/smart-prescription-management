@@ -26,6 +26,19 @@ const {
   generateExplanation,
   getExplanation,
 } = require('../controllers/patientExplanationController');
+const {
+  generateSchedules,
+  getMySchedules,
+  getScheduleById,
+  updateSchedule,
+  confirmSchedule,
+  pauseSchedule,
+  resumeSchedule,
+  cancelSchedule,
+  getTodaysReminders,
+  getNotifications,
+  markNotificationRead,
+} = require('../controllers/medicationScheduleController');
 
 const router = express.Router();
 
@@ -76,6 +89,23 @@ router.get('/prescriptions/:id/verification/status', ...patientOnly, getVerifica
 // Phase 6 Multilingual Patient-Friendly Explanation Endpoints
 router.post('/prescriptions/:id/explanations', ...patientOnly, generateExplanation);
 router.get('/prescriptions/:id/explanations', ...patientOnly, getExplanation);
+
+// Phase 7 Medication Schedule Endpoints
+router.post('/prescriptions/:id/medication-schedules/generate', ...patientOnly, generateSchedules);
+router.get('/medication-schedules', ...patientOnly, getMySchedules);
+router.get('/medication-schedules/:id', ...patientOnly, getScheduleById);
+router.patch('/medication-schedules/:id', ...patientOnly, updateSchedule);
+router.post('/medication-schedules/:id/confirm', ...patientOnly, confirmSchedule);
+router.post('/medication-schedules/:id/pause', ...patientOnly, pauseSchedule);
+router.post('/medication-schedules/:id/resume', ...patientOnly, resumeSchedule);
+router.post('/medication-schedules/:id/cancel', ...patientOnly, cancelSchedule);
+
+// Phase 7 Medication Reminder Endpoints
+router.get('/medication-reminders/today', ...patientOnly, getTodaysReminders);
+
+// Phase 7 In-App Notification Endpoints
+router.get('/notifications', ...patientOnly, getNotifications);
+router.patch('/notifications/:id/read', ...patientOnly, markNotificationRead);
 
 // RBAC test endpoint
 router.get('/protected', ...patientOnly, (req, res) => {

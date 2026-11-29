@@ -16,6 +16,10 @@ const PORT = process.env.PORT || 4000;
 async function startServer() {
   try {
     await connectDatabase();
+
+    // Phase 7: Start the medication reminder worker after DB is connected
+    const { startReminderWorker } = require('./services/reminderWorker');
+    startReminderWorker();
   } catch (error) {
     console.warn(
       '[Server] Starting without database connection. Set MONGODB_URI in .env to connect.'

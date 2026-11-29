@@ -147,6 +147,12 @@ export default function PrescriptionDetail() {
               <span>🌐</span> Multilingual Explanation
             </Link>
             <Link
+              to={`/patient/medication-schedule/create/${id}`}
+              className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5"
+            >
+              <span>⏰</span> Create Schedule
+            </Link>
+            <Link
               to={`/patient/prescriptions/${id}/analysis`}
               className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5"
             >

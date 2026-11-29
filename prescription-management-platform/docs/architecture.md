@@ -583,5 +583,31 @@ All endpoints require `Authorization: Bearer <JWT>` with `PATIENT` role.
 
 ---
 
-*Document version: 6.0 — Phase 6: Prescription Verification and Multilingual Patient-Friendly Explanations*
+---
+
+## 14. Intelligent Medication Scheduling & Reminder System (Phase 7)
+
+Phase 7 builds a deterministic medication scheduling and persistent reminder engine using ONLY patient-verified prescription data from Phase 6.
+
+### 14.1 Eligibility & Safety Rules
+
+1. **Verified Only:** Only prescriptions with `verificationStatus === 'VERIFIED_BY_PATIENT'` can generate schedules.
+2. **No Guessing:** Missing or `UNCLEAR` / `NOT_FOUND` / `REQUIRES_DOCTOR_CLARIFICATION` medicine names, dosages, or frequencies are rejected rather than guessed.
+3. **Explicit Patient Confirmation:** Draft schedules remain in `DRAFT` or `PENDING_CONFIRMATION` until the patient explicitly confirms reminder times; reminders are never auto-activated.
+4. **Separation of Concerns:** Doctor-provided timing instructions (`originalTimingInstructions`) are preserved verbatim; patient-chosen clock times (`patientReminderTimes`) are stored separately as personal preferences.
+
+### 14.2 Database Collections (Phase 7)
+
+- **`medicationschedules`**: Tracks per-medicine schedules (`DRAFT`, `PENDING_CONFIRMATION`, `ACTIVE`, `PAUSED`, `COMPLETED`, `CANCELLED`, `REQUIRES_CLARIFICATION`), IANA timezone, and unique index `{ patient, prescription, medicineIndex }`.
+- **`medicationreminders`**: Stores individual UTC reminder occurrences (`PENDING`, `PROCESSING`, `SENT`, `FAILED`, `CANCELLED`), retry count (max 3), and unique `idempotencyKey`.
+- **`inappnotifications`**: Stores privacy-safe notifications (`title: 'Medication Reminder'`) with detailed medication info visible only inside the authenticated application.
+
+### 14.3 Reminder Worker & Notification Abstraction
+
+- `server/src/services/reminderWorker.js` polls MongoDB at `REMINDER_POLL_INTERVAL_MS` (default `60000` ms) for due `PENDING` reminders (`scheduledAt <= now`), atomically transitions them to `PROCESSING`, dispatches via `NotificationService`, and marks `SENT` (or schedules retry up to 3 attempts).
+- `server/src/utils/timezone.js` uses `Intl.DateTimeFormat` for DST-aware IANA timezone <-> UTC conversion.
+
+---
+
+*Document version: 7.0 — Phase 7: Intelligent Medication Scheduling and Reminder System*
 *Last updated: November 2026*

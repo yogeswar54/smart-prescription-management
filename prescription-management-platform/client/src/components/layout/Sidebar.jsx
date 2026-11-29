@@ -5,7 +5,8 @@ const NAV_ITEMS = {
   PATIENT: [
     { label: 'Overview', path: '/patient/dashboard', icon: '📊' },
     { label: 'My Prescriptions', path: '/patient/prescriptions', icon: '📄' },
-    { label: 'Medication Schedule', path: '/patient/medications', icon: '⏰' },
+    { label: 'Medication Schedule', path: '/patient/medication-schedule', icon: '⏰' },
+    { label: "Today's Reminders", path: '/patient/medication-reminders', icon: '🔔' },
     { label: 'Medication History', path: '/patient/history', icon: '📜' },
     { label: 'Pharmacy & Orders', path: '/patient/orders', icon: '💊' },
     { label: 'Voice Assistant', path: '/patient/voice', icon: '🎙️' },
