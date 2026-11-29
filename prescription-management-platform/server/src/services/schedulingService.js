@@ -2,6 +2,7 @@ const Prescription = require('../models/Prescription');
 const PrescriptionVerification = require('../models/PrescriptionVerification');
 const { MedicationSchedule } = require('../models/MedicationSchedule');
 const { MedicationReminder } = require('../models/MedicationReminder');
+const { MedicationAdherence } = require('../models/MedicationAdherence');
 const {
   isValidTimezone,
   getLocalDateString,
@@ -371,7 +372,27 @@ async function generateRemindersForSchedule(schedule) {
   // Bulk insert with ordered:false to skip duplicates silently
   if (reminders.length > 0) {
     try {
-      await MedicationReminder.insertMany(reminders, { ordered: false });
+      const inserted = await MedicationReminder.insertMany(reminders, { ordered: false });
+      const adherenceDocs = inserted.map((rem) => ({
+        patient: rem.patient,
+        schedule: rem.schedule,
+        reminder: rem._id,
+        prescription: rem.prescription,
+        medicineIndex: schedule.medicineIndex || 0,
+        medicineName: rem.medicineName,
+        strength: rem.strength || '',
+        prescribedDosage: rem.prescribedDosage || '',
+        scheduledAt: rem.scheduledAt,
+        status: 'PENDING',
+        patientTimezone: rem.timezone || tz,
+        statusUpdatedAt: new Date(),
+        statusHistory: [
+          { status: 'PENDING', changedAt: new Date(), note: 'Initial scheduled dose' },
+        ],
+      }));
+      if (adherenceDocs.length > 0) {
+        await MedicationAdherence.insertMany(adherenceDocs, { ordered: false }).catch(() => {});
+      }
     } catch (err) {
       // E11000 duplicate key errors are expected and safe to ignore
       if (err.code !== 11000 && !err.writeErrors) {

@@ -1,5 +1,12 @@
 const { MedicationReminder } = require('../models/MedicationReminder');
 const notificationService = require('./notificationService');
+const {
+  ensureAdherenceRecordForReminder,
+  processMissedAdherence,
+} = require('./adherenceService');
+const {
+  processFollowUpsAndEscalations,
+} = require('./guardianEscalationService');
 
 /**
  * Phase 7 — Reminder Worker Service
@@ -66,7 +73,8 @@ async function processDueReminders() {
           continue;
         }
 
-        // Deliver in-app notification
+        // Ensure adherence record exists and deliver in-app notification
+        await ensureAdherenceRecordForReminder(reminder);
         await deliverInAppNotification(reminder);
 
         // Mark as SENT
@@ -104,6 +112,10 @@ async function processDueReminders() {
         notificationStatus: 'PENDING',
       });
     }
+
+    // Phase 8: Follow-up reminders, guardian escalations, and missed-dose detection
+    await processFollowUpsAndEscalations(now);
+    await processMissedAdherence(now);
   } catch (err) {
     console.error('[ReminderWorker] Error processing reminders:', err.message);
   } finally {

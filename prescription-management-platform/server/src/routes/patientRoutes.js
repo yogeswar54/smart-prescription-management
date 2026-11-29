@@ -39,6 +39,22 @@ const {
   getNotifications,
   markNotificationRead,
 } = require('../controllers/medicationScheduleController');
+const {
+  getAdherenceList,
+  getAdherenceSummary,
+  getAdherenceHistory,
+  getAdherenceById,
+  markTaken,
+  markSkipped,
+} = require('../controllers/adherenceController');
+const {
+  getGuardian,
+  createOrSetGuardian,
+  updateGuardian,
+  updateGuardianConsent,
+  removeGuardian,
+  getGuardianNotifications,
+} = require('../controllers/guardianController');
 
 const router = express.Router();
 
@@ -106,6 +122,22 @@ router.get('/medication-reminders/today', ...patientOnly, getTodaysReminders);
 // Phase 7 In-App Notification Endpoints
 router.get('/notifications', ...patientOnly, getNotifications);
 router.patch('/notifications/:id/read', ...patientOnly, markNotificationRead);
+
+// Phase 8 Medication Adherence Tracking Endpoints
+router.get('/medication-adherence', ...patientOnly, getAdherenceList);
+router.get('/medication-adherence/summary', ...patientOnly, getAdherenceSummary);
+router.get('/medication-adherence/history', ...patientOnly, getAdherenceHistory);
+router.get('/medication-adherence/:id', ...patientOnly, getAdherenceById);
+router.post('/medication-reminders/:reminderId/mark-taken', ...patientOnly, markTaken);
+router.post('/medication-reminders/:reminderId/mark-skipped', ...patientOnly, markSkipped);
+
+// Phase 8 Guardian Management & Notification Endpoints
+router.get('/guardian', ...patientOnly, getGuardian);
+router.post('/guardian', ...patientOnly, createOrSetGuardian);
+router.patch('/guardian', ...patientOnly, updateGuardian);
+router.delete('/guardian', ...patientOnly, removeGuardian);
+router.patch('/guardian/consent', ...patientOnly, updateGuardianConsent);
+router.get('/guardian-notifications', ...patientOnly, getGuardianNotifications);
 
 // RBAC test endpoint
 router.get('/protected', ...patientOnly, (req, res) => {

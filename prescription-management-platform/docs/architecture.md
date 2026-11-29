@@ -609,5 +609,27 @@ Phase 7 builds a deterministic medication scheduling and persistent reminder eng
 
 ---
 
-*Document version: 7.0 — Phase 7: Intelligent Medication Scheduling and Reminder System*
+---
+
+## 15. Medication Adherence & Guardian Notification System (Phase 8)
+
+Phase 8 adds persistent medication intake tracking and consent-gated guardian follow-up notifications on top of Phase 7's reminder engine.
+
+### 15.1 Adherence Lifecycle & Safety Rules
+
+- Statuses: `PENDING`, `TAKEN`, `SKIPPED`, `MISSED`.
+- An unconfirmed `PENDING` reminder is never treated as proof of a missed dose.
+- `MISSED` is applied only after `ADHERENCE_GRACE_PERIOD_MINUTES` (default `60`) elapses without confirmation, using an atomic `status: 'PENDING'` guard so `TAKEN` and `SKIPPED` records are never overwritten.
+- Adherence percentage excludes `PENDING` doses from the completed denominator: `Math.round((taken / (taken + skipped + missed)) * 100)`.
+
+### 15.2 Guardian Consent & Escalation Pipeline
+
+- Guardian notifications remain disabled until `consentGiven === true`, `notificationEnabled === true`, and `consentRevokedAt === null`.
+- `reminderWorker.js` invokes `processFollowUpsAndEscalations()` to send follow-up reminders at `REMINDER_FOLLOWUP_INTERVAL_MINUTES` up to `GUARDIAN_ESCALATION_THRESHOLD`.
+- Before dispatching a `GuardianNotification`, `canEscalateToGuardian()` verifies active consent, contact availability, patient ownership, no prior escalation, and that adherence is not `TAKEN` or `SKIPPED`.
+- External SMS/Email/In-App guardian messages use generic privacy-safe text without exposing medicine names or prescription details.
+
+---
+
+*Document version: 8.0 — Phase 8: Medication Adherence Tracking and Guardian Notification System*
 *Last updated: November 2026*

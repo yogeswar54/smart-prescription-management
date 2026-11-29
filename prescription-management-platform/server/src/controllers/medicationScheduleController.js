@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { z } = require('zod');
 const { MedicationSchedule } = require('../models/MedicationSchedule');
 const { MedicationReminder } = require('../models/MedicationReminder');
+const { MedicationAdherence } = require('../models/MedicationAdherence');
 const InAppNotification = require('../models/InAppNotification');
 const {
   generateScheduleFromVerification,
@@ -578,11 +579,32 @@ async function getTodaysReminders(req, res, next) {
       .sort({ scheduledAt: 1 })
       .lean();
 
+    // Attach Phase 8 adherence state for each reminder
+    const reminderIds = reminders.map((r) => r._id);
+    const adherenceRecords = await MedicationAdherence.find({
+      reminder: { $in: reminderIds },
+    }).lean();
+    const adherenceMap = new Map(
+      adherenceRecords.map((a) => [a.reminder.toString(), a])
+    );
+
+    const enrichedReminders = reminders.map((r) => {
+      const adh = adherenceMap.get(r._id.toString());
+      return {
+        ...r,
+        adherenceId: adh?._id || null,
+        adherenceStatus: adh?.status || 'PENDING',
+        actualTakenAt: adh?.actualTakenAt || null,
+        skippedAt: adh?.skippedAt || null,
+        skippedReason: adh?.skippedReason || '',
+      };
+    });
+
     return res.status(200).json({
       success: true,
       data: {
-        reminders,
-        total: reminders.length,
+        reminders: enrichedReminders,
+        total: enrichedReminders.length,
         date: localDateLabel,
         timezone: tz,
       },

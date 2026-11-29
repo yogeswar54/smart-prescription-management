@@ -109,6 +109,26 @@ const medicationReminderSchema = new mongoose.Schema(
       type: [String], // e.g. ['in_app', 'browser']
       default: ['in_app'],
     },
+
+    // Phase 8 Follow-up & Guardian Escalation tracking
+    followUpCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastFollowUpAt: {
+      type: Date,
+      default: null,
+    },
+    guardianEscalated: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    guardianEscalatedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

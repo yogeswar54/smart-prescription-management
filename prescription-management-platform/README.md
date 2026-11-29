@@ -1,6 +1,6 @@
 # 🏥 AI-Powered Multilingual Prescription Intelligence and Smart Medication Management Platform
 
-![Phase](https://img.shields.io/badge/Phase-7%20Complete-brightgreen)
+![Phase](https://img.shields.io/badge/Phase-8%20Complete-brightgreen)
 ![Node](https://img.shields.io/badge/Node.js-18%2B-green)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![React](https://img.shields.io/badge/React-18-61DAFB)
@@ -523,6 +523,19 @@ curl http://localhost:8000/health
 | Browser Notification Support | ✅ Done | Permission flow + generic privacy-safe Web Notifications with in-app fallback |
 | Multilingual Schedule UI | ✅ Done | Full Phase 7 translations in English, Telugu, Hindi, Tamil, Kannada, Malayalam |
 | Phase 7 Server Tests | ✅ Done | 38 total Node.js tests pass (7 new Phase 7 scheduling, timezone, and privacy tests) |
+
+#### Phase 8: Medication Adherence Tracking & Guardian Notifications
+
+| Component | Status | Details |
+|-----------|--------|---------|
+| `MedicationAdherence` Model | ✅ Done | Tracks `PENDING`, `TAKEN`, `SKIPPED`, `MISSED` with immutable `statusHistory` audit log |
+| Automatic Missed Detection | ✅ Done | Configurable `ADHERENCE_GRACE_PERIOD_MINUTES` (`60` min default); never overwrites `TAKEN`/`SKIPPED` |
+| `Guardian` & Consent Model | ✅ Done | Explicit opt-in consent, immediate revocation, and consent audit trail |
+| `GuardianNotification` Model | ✅ Done | Escalation after configurable follow-up attempts; SHA-256 `idempotencyKey` & generic privacy-safe text |
+| Notification Providers | ✅ Done | In-App, SMTP Email (Nodemailer if installed), and Twilio SMS (with safe local mocks) |
+| Patient Adherence & Guardian UI | ✅ Done | Today's Medication Taken/Skipped actions, Adherence Summary & History filters, Guardian Settings |
+| Multilingual Support | ✅ Done | Phase 8 labels translated across all 6 Indian languages |
+| Phase 8 Server Tests | ✅ Done | 45 total Node.js tests pass (7 new Phase 8 adherence, consent, and RBAC tests) |
 
 ### 🚧 Planned for Future Phases
 
