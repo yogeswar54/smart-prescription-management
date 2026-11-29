@@ -631,5 +631,19 @@ Phase 8 adds persistent medication intake tracking and consent-gated guardian fo
 
 ---
 
-*Document version: 8.0 — Phase 8: Medication Adherence Tracking and Guardian Notification System*
+---
+
+## 16. Multilingual AI Voice Assistant Architecture (Phase 9)
+
+Phase 9 adds voice-based patient interaction across all 6 supported Indian languages (`en`, `te`, `hi`, `ta`, `kn`, `ml`).
+
+### 16.1 End-to-End Voice Flow
+
+1. **Frontend (`PatientVoice.jsx` & `voiceSpeech.js`)**: Uses browser Web Speech API (`SpeechRecognition`) with BCP-47 locales (`en-IN`, `te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, `ml-IN`) and an editable text-input fallback. Uses `window.speechSynthesis` with Play/Pause/Stop/Replay controls (disabled for autoplay by default).
+2. **Express Gateway (`voiceAssistantController.js`)**: Authenticates the patient, builds a verified-only `patient_context` snapshot (verified prescriptions, active schedules, today's reminders, adherence summary), and persists bounded history in `VoiceConversation`.
+3. **FastAPI AI Service (`/api/v1/voice-assistant/respond`)**: Uses `GeminiVoiceAssistantProvider` (when `GEMINI_API_KEY` is configured) or `RuleBasedVoiceAssistantProvider` to answer prescription, schedule, adherence, navigation, and general help queries while enforcing clinical safety refusals and strict `SafeNavigationAction` allowlisting.
+
+---
+
+*Document version: 9.0 — Phase 9: Multilingual AI Voice Assistant*
 *Last updated: November 2026*

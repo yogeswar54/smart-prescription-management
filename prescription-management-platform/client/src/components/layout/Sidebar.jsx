@@ -9,7 +9,7 @@ const NAV_ITEMS = {
     { label: "Today's Reminders", path: '/patient/medication-reminders', icon: '🔔' },
     { label: 'Medication History', path: '/patient/history', icon: '📜' },
     { label: 'Pharmacy & Orders', path: '/patient/orders', icon: '💊' },
-    { label: 'Voice Assistant', path: '/patient/voice', icon: '🎙️' },
+    { label: 'Voice Assistant', path: '/patient/voice-assistant', icon: '🎙️' },
     { label: 'Guardian Settings', path: '/patient/guardian', icon: '🛡️' },
     { label: 'My Profile', path: '/patient/profile', icon: '👤' },
   ],

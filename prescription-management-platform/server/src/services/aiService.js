@@ -161,9 +161,66 @@ async function generatePrescriptionExplanation({
   }
 }
 
+/**
+ * Calls the Python AI microservice for Phase 9 Multilingual Voice Assistant responses.
+ */
+async function generateVoiceAssistantResponse({
+  message,
+  language = 'en',
+  conversation_history = [],
+  patient_context = {},
+}) {
+  try {
+    const response = await axios.post(
+      `${AI_SERVICE_URL}/api/v1/voice-assistant/respond`,
+      {
+        message,
+        language,
+        conversation_history,
+        patient_context,
+      },
+      {
+        timeout: 30000,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    return response.data;
+  } catch (err) {
+    if (err.code === 'ECONNREFUSED') {
+      const connErr = new Error(
+        'AI voice assistant service is offline or unreachable on port 8000.'
+      );
+      connErr.status = 503;
+      throw connErr;
+    }
+
+    if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT') {
+      const timeoutErr = new Error('Voice assistant request timed out.');
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
+
+    if (err.response && err.response.data) {
+      const detail =
+        err.response.data.detail ||
+        err.response.data.message ||
+        'Voice assistant failed to generate a response';
+      const apiErr = new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+      apiErr.status = err.response.status;
+      throw apiErr;
+    }
+
+    throw err;
+  }
+}
+
 module.exports = {
   checkAiServiceHealth,
   analyzePrescriptionDocument,
   generatePrescriptionExplanation,
+  generateVoiceAssistantResponse,
   AI_SERVICE_URL,
 };

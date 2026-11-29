@@ -55,6 +55,12 @@ const {
   removeGuardian,
   getGuardianNotifications,
 } = require('../controllers/guardianController');
+const {
+  sendVoiceMessage,
+  getConversations,
+  getConversationById,
+  deleteConversation,
+} = require('../controllers/voiceAssistantController');
 
 const router = express.Router();
 
@@ -138,6 +144,22 @@ router.patch('/guardian', ...patientOnly, updateGuardian);
 router.delete('/guardian', ...patientOnly, removeGuardian);
 router.patch('/guardian/consent', ...patientOnly, updateGuardianConsent);
 router.get('/guardian-notifications', ...patientOnly, getGuardianNotifications);
+
+// Rate limit voice assistant requests: 60 messages per 15 minutes per IP
+const voiceLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: {
+    success: false,
+    message: 'Too many voice assistant requests. Please try again shortly.',
+  },
+});
+
+// Phase 9 Multilingual Voice Assistant Endpoints
+router.post('/voice-assistant/message', ...patientOnly, voiceLimiter, sendVoiceMessage);
+router.get('/voice-assistant/conversations', ...patientOnly, getConversations);
+router.get('/voice-assistant/conversations/:id', ...patientOnly, getConversationById);
+router.delete('/voice-assistant/conversations/:id', ...patientOnly, deleteConversation);
 
 // RBAC test endpoint
 router.get('/protected', ...patientOnly, (req, res) => {

@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.routes.health import router as health_router
 from app.routes.prescription import router as prescription_router
 from app.routes.explanation import router as explanation_router
+from app.routes.voice_assistant import router as voice_assistant_router
 
 
 @asynccontextmanager
@@ -56,6 +57,7 @@ def create_application() -> FastAPI:
     application.include_router(health_router)
     application.include_router(prescription_router)
     application.include_router(explanation_router)
+    application.include_router(voice_assistant_router)
 
     return application
 

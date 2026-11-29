@@ -1,6 +1,6 @@
 # 🏥 AI-Powered Multilingual Prescription Intelligence and Smart Medication Management Platform
 
-![Phase](https://img.shields.io/badge/Phase-8%20Complete-brightgreen)
+![Phase](https://img.shields.io/badge/Phase-9%20Complete-brightgreen)
 ![Node](https://img.shields.io/badge/Node.js-18%2B-green)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![React](https://img.shields.io/badge/React-18-61DAFB)
@@ -536,6 +536,19 @@ curl http://localhost:8000/health
 | Patient Adherence & Guardian UI | ✅ Done | Today's Medication Taken/Skipped actions, Adherence Summary & History filters, Guardian Settings |
 | Multilingual Support | ✅ Done | Phase 8 labels translated across all 6 Indian languages |
 | Phase 8 Server Tests | ✅ Done | 45 total Node.js tests pass (7 new Phase 8 adherence, consent, and RBAC tests) |
+
+#### Phase 9: Multilingual AI Voice Assistant
+
+| Component | Status | Details |
+|-----------|--------|---------|
+| FastAPI Voice Assistant Service | ✅ Done | `POST /api/v1/voice-assistant/respond` — Gemini API + Rule-Based fallback |
+| Medical Safety Guardrails | ✅ Done | Refuses diagnosis, prescribing, and dosage change requests in all 6 languages |
+| `VoiceConversation` Model | ✅ Done | Bounded text-only conversation context per patient (no raw audio stored) |
+| Express Voice Gateway | ✅ Done | 4 patient-only endpoints with Zod validation, ownership checks & rate limiting |
+| Speech-to-Text & Text-to-Speech | ✅ Done | Browser Web Speech API (`en-IN`, `te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, `ml-IN`) + `SpeechSynthesis` |
+| Patient Voice Assistant UI | ✅ Done | `/patient/voice-assistant` — Mic states, editable transcript, text fallback, Play/Pause/Stop |
+| Safe Navigation Allowlist | ✅ Done | Predefined actions only (`OPEN_PRESCRIPTIONS`, `OPEN_MEDICATION_SCHEDULE`, etc.) |
+| Phase 9 Server Tests | ✅ Done | 48 total Node.js tests pass (3 new Phase 9 voice assistant & security tests) |
 
 ### 🚧 Planned for Future Phases
 

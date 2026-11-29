@@ -99,7 +99,8 @@ function App() {
         <Route path="medications" element={<Navigate to="/patient/medication-schedule" replace />} />
         <Route path="history" element={<PatientHistory />} />
         <Route path="orders" element={<PatientOrders />} />
-        <Route path="voice" element={<PatientVoice />} />
+        <Route path="voice-assistant" element={<PatientVoice />} />
+        <Route path="voice" element={<Navigate to="/patient/voice-assistant" replace />} />
         <Route path="guardian" element={<PatientGuardian />} />
         <Route path="profile" element={<PatientProfile />} />
       </Route>
