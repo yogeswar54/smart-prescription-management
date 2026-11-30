@@ -8,11 +8,25 @@ const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const patientRoutes = require('./routes/patientRoutes');
 const pharmacyRoutes = require('./routes/pharmacyRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const { errorHandler } = require('./middleware/errorHandler');
 const { notFound } = require('./middleware/notFound');
 
 const app = express();
+
+// Trust first proxy (needed for rate limiting & secure cookies behind Nginx/Render/Vercel)
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// --- Security Headers ---
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-XSS-Protection', '0');
+  next();
+});
 
 // --- CORS ---
 // credentials:true is required so the browser sends cookies (refresh token)
@@ -54,6 +68,7 @@ app.use('/api/v1/auth', authLimiter, authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/patient', patientRoutes);
 app.use('/api/v1/pharmacy', pharmacyRoutes);
+app.use('/api/v1/doctor', doctorRoutes);
 app.use('/api/v1/prescriptions', prescriptionRoutes);
 
 // --- Error handling (must be after routes) ---

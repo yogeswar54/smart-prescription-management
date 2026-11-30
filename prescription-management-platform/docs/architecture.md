@@ -645,5 +645,30 @@ Phase 9 adds voice-based patient interaction across all 6 supported Indian langu
 
 ---
 
-*Document version: 9.0 — Phase 9: Multilingual AI Voice Assistant*
+---
+
+## 17. Doctor Module & Consultation Architecture (Phase 10)
+
+Phase 10 introduces the `DOCTOR` role using the existing JWT/RBAC and private storage infrastructure:
+
+1. **Doctor Registration & Admin Verification**: Doctors register via `POST /api/v1/auth/register/doctor` with `accountStatus = 'PENDING_APPROVAL'` and private verification documents. Admins review credentials and private documents via `/api/v1/admin/doctors/*` before approving (`ACTIVE`/`APPROVED`), rejecting (`REJECTED`), or suspending (`SUSPENDED`).
+2. **Patient-to-Doctor Consultations**: Patients discover approved doctors via `/api/v1/patient/doctors`, submit symptoms and optional supporting documents, and explicitly choose whether to share prior prescriptions (`consentToSharePrescriptions` + `authorizedPrescriptionIds`).
+3. **Doctor-Issued Prescriptions & Provenance**: Doctors issue structured prescriptions or upload signed prescription documents via `POST /api/v1/doctor/prescriptions` for authorized consultations. `Prescription.sourceType` distinguishes `'DOCTOR_ISSUED'` from `'PATIENT_UPLOADED'`, while populating `extractedMedicines` so Phase 6 explanations and Phase 7 scheduling integrate seamlessly.
+
+---
+
+*Document version: 10.0 — Phase 10: Doctor Module*
+## 18. Phase 11: Pharmacy Ordering & Medicine Delivery Management
+
+Phase 11 connects patients, doctors, and admin-approved pharmacies through a secure prescription-based medicine ordering, inventory, quotation, and manual delivery workflow.
+
+- **Database Models**:
+  - `MedicineInventory` (`server/src/models/MedicineInventory.js`): tracks medicine stock, price, expiry dates, and dosage forms per pharmacy. Expired stock is never treated as `IN_STOCK`.
+  - `PharmacyOrder` (`server/src/models/PharmacyOrder.js`): tracks the 12-status order lifecycle (`REQUEST_SUBMITTED` → `DELIVERED` / `REJECTED` / `CANCELLED`), embedded quotation, Cash on Delivery (`COD`) payment mode, manual `deliveryDetails`, and `statusHistory` audit trail.
+  - `PharmacyProfile` extended with `licenseNumber`, `phone`, `city`, `pinCode`, `operatingHours`, `deliveryAvailable`, `serviceableAreas`.
+- **Order & Inventory Rules**:
+  - Only `DOCTOR_ISSUED` or `VERIFIED_BY_PATIENT` prescriptions can be ordered; medicine names and strengths remain locked to the prescription.
+  - Duplicate active orders for the same `(patient, pharmacy, prescription)` are prevented.
+  - Inventory is reserved only upon patient quotation acceptance (`ACCEPTED`) and released back on cancellation (`CANCELLED`).
+
 *Last updated: November 2026*

@@ -51,8 +51,46 @@ function prescriptionUploadMiddleware(req, res, next) {
   });
 }
 
+/**
+ * Multi-file upload middleware for doctor verification & consultation supporting documents (up to 3 files).
+ */
+const multerMultiUpload = multer({
+  storage: memoryStorage,
+  limits: {
+    fileSize: maxFileSizeBytes,
+    files: 3,
+  },
+});
+
+function multiDocumentUploadMiddleware(fieldName = 'documents') {
+  return (req, res, next) => {
+    const handler = multerMultiUpload.array(fieldName, 3);
+    handler(req, res, (err) => {
+      if (err instanceof multer.MulterError) {
+        return res.status(400).json({
+          success: false,
+          message:
+            err.code === 'LIMIT_FILE_SIZE'
+              ? `Uploaded file exceeds the maximum allowed size of ${maxFileSizeMb} MB.`
+              : `File upload error: ${err.message}`,
+          errors: [],
+        });
+      }
+      if (err) {
+        return res.status(400).json({
+          success: false,
+          message: 'Could not process uploaded documents.',
+          errors: [],
+        });
+      }
+      next();
+    });
+  };
+}
+
 module.exports = {
   prescriptionUploadMiddleware,
+  multiDocumentUploadMiddleware,
   maxFileSizeBytes,
   maxFileSizeMb,
 };

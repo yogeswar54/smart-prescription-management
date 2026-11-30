@@ -109,6 +109,14 @@ function checkAccountStatus(req, res, next) {
     });
   }
 
+  if (req.user?.accountStatus === 'REJECTED') {
+    return res.status(403).json({
+      success: false,
+      message: 'Your application was rejected by an administrator. Please contact support.',
+      errors: [],
+    });
+  }
+
   next();
 }
 

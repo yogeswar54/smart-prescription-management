@@ -1,5 +1,9 @@
 const { User } = require('../models/User');
 const { PharmacyProfile } = require('../models/PharmacyProfile');
+const { DoctorProfile } = require('../models/DoctorProfile');
+const { DoctorAvailability } = require('../models/DoctorAvailability');
+const { validateFileSecurity, generateStorageKey } = require('../utils/fileSecurity');
+const { uploadFile: uploadPrivateFile } = require('../services/storageService');
 const {
   generateAccessToken,
   generateRefreshToken,
@@ -9,6 +13,7 @@ const {
 const {
   patientRegisterSchema,
   pharmacyRegisterSchema,
+  doctorRegisterSchema,
   loginSchema,
   changePasswordSchema,
   formatZodErrors,
@@ -139,6 +144,139 @@ async function registerPharmacy(req, res, next) {
       success: true,
       message:
         'Pharmacy registration submitted. Your account is pending admin approval. You will be notified once approved.',
+      data: { user: user.toSafeObject() },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/v1/auth/register/doctor
+ * Doctors register with PENDING_APPROVAL status and optional verification documents.
+ * They cannot access patient records or consultations until approved by an admin.
+ */
+async function registerDoctor(req, res, next) {
+  try {
+    // Parse supportedConsultationModes if sent as JSON string in multipart/form-data
+    const rawBody = { ...req.body };
+    if (typeof rawBody.supportedConsultationModes === 'string') {
+      try {
+        rawBody.supportedConsultationModes = JSON.parse(rawBody.supportedConsultationModes);
+      } catch {
+        rawBody.supportedConsultationModes = rawBody.supportedConsultationModes
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+    }
+
+    const result = doctorRegisterSchema.safeParse(rawBody);
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors: formatZodErrors(result.error),
+      });
+    }
+
+    const {
+      name,
+      email,
+      phone,
+      password,
+      gender,
+      medicalRegistrationNumber,
+      qualification,
+      specialization,
+      yearsOfExperience,
+      hospitalName,
+      hospitalAddress,
+      supportedConsultationModes,
+    } = result.data;
+
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      return res.status(409).json({
+        success: false,
+        message: 'Registration failed. Email or medical registration number already exists.',
+        errors: [],
+      });
+    }
+
+    const normalizedRegNo = medicalRegistrationNumber.trim().toUpperCase();
+    const existingReg = await DoctorProfile.findOne({
+      medicalRegistrationNumber: normalizedRegNo,
+    });
+    if (existingReg) {
+      return res.status(409).json({
+        success: false,
+        message: 'A doctor with this medical registration number is already registered.',
+        errors: [],
+      });
+    }
+
+    // Validate & store any uploaded verification documents securely
+    const uploadedDocs = [];
+    const files = Array.isArray(req.files) ? req.files : [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const sec = validateFileSecurity(file);
+      if (!sec.valid) {
+        return res.status(400).json({
+          success: false,
+          message: sec.error || 'Invalid verification document format.',
+          errors: [],
+        });
+      }
+      const storageKey = generateStorageKey('doctor-docs', sec.extension);
+      const stored = await uploadPrivateFile(file.buffer, storageKey, sec.mimeType);
+      uploadedDocs.push({
+        docType: i === 0 ? 'REGISTRATION_CERTIFICATE' : i === 1 ? 'QUALIFICATION_CERTIFICATE' : 'OTHER',
+        originalFileName: file.originalname,
+        storageKey: stored.storageKey,
+        storageProvider: stored.provider,
+        mimeType: sec.mimeType,
+        fileSize: file.size,
+      });
+    }
+
+    const user = new User({
+      name,
+      email,
+      phone: phone || null,
+      passwordHash: password,
+      role: 'DOCTOR',
+      accountStatus: 'PENDING_APPROVAL',
+    });
+    await user.save();
+
+    await DoctorProfile.create({
+      user: user._id,
+      gender: gender || '',
+      medicalRegistrationNumber: normalizedRegNo,
+      qualification,
+      specialization,
+      yearsOfExperience,
+      hospitalName,
+      hospitalAddress,
+      supportedConsultationModes,
+      verificationDocuments: uploadedDocs,
+      approvalStatus: 'PENDING_APPROVAL',
+      auditLog: [{ action: 'REGISTERED', performedBy: user._id, timestamp: new Date() }],
+    });
+
+    await DoctorAvailability.create({
+      doctor: user._id,
+      timezone: 'Asia/Kolkata',
+      isAcceptingConsultations: true,
+      weeklySlots: [],
+    });
+
+    return res.status(201).json({
+      success: true,
+      message:
+        'Doctor registration submitted. Your account is pending administrator verification before you can access consultations.',
       data: { user: user.toSafeObject() },
     });
   } catch (err) {
@@ -394,6 +532,7 @@ async function changePassword(req, res, next) {
 module.exports = {
   registerPatient,
   registerPharmacy,
+  registerDoctor,
   login,
   refreshToken,
   logout,

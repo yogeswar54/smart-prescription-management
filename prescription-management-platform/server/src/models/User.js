@@ -12,8 +12,8 @@ const bcrypt = require('bcryptjs');
  *   being excessively slow
  */
 
-const ROLES = ['PATIENT', 'PHARMACY', 'ADMIN'];
-const ACCOUNT_STATUSES = ['ACTIVE', 'PENDING_APPROVAL', 'SUSPENDED'];
+const ROLES = ['PATIENT', 'PHARMACY', 'DOCTOR', 'ADMIN'];
+const ACCOUNT_STATUSES = ['ACTIVE', 'PENDING_APPROVAL', 'REJECTED', 'SUSPENDED'];
 const SUPPORTED_LANGUAGES = ['en', 'te', 'hi', 'ta', 'kn', 'ml'];
 
 const userSchema = new mongoose.Schema(

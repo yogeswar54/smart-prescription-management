@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import LanguageSelector from '../common/LanguageSelector'
 
 export default function Topbar({ onMenuToggle }) {
   const { user, logout } = useAuth()
@@ -43,6 +44,8 @@ export default function Topbar({ onMenuToggle }) {
       ? '/admin/profile'
       : user?.role === 'PHARMACY'
       ? '/pharmacy/profile'
+      : user?.role === 'DOCTOR'
+      ? '/doctor/profile'
       : '/patient/profile'
 
   return (
@@ -66,12 +69,10 @@ export default function Topbar({ onMenuToggle }) {
         </div>
       </div>
 
-      {/* Right: Notification placeholder & Profile dropdown */}
+      {/* Right: Language selector, Notification & Profile dropdown */}
       <div className="flex items-center gap-3">
-        {/* Language preference indicator */}
-        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-100 text-[11px] font-semibold text-gray-600">
-          <span>🌐</span>
-          <span>{user?.preferredLanguage ? user.preferredLanguage.toUpperCase() : 'EN'}</span>
+        <div className="hidden sm:block">
+          <LanguageSelector />
         </div>
 
         {/* Notifications Icon (UI placeholder for future phase alerts) */}

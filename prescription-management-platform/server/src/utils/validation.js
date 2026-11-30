@@ -107,9 +107,65 @@ function formatZodErrors(zodError) {
   }));
 }
 
+const doctorRegisterSchema = z
+  .object({
+    name: z
+      .string({ required_error: 'Full name is required' })
+      .trim()
+      .min(2, 'Name must be at least 2 characters')
+      .max(100),
+    email: emailSchema,
+    phone: z
+      .string({ required_error: 'Phone number is required' })
+      .trim()
+      .regex(/^\+?[1-9]\d{6,14}$/, 'Please enter a valid phone number'),
+    password: passwordSchema,
+    confirmPassword: z.string({ required_error: 'Please confirm your password' }),
+    gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY', '']).optional().default(''),
+    medicalRegistrationNumber: z
+      .string({ required_error: 'Medical registration number is required' })
+      .trim()
+      .min(3, 'Medical registration number must be at least 3 characters')
+      .max(60),
+    qualification: z
+      .string({ required_error: 'Qualification is required' })
+      .trim()
+      .min(2, 'Qualification is required')
+      .max(150),
+    specialization: z
+      .string({ required_error: 'Specialization is required' })
+      .trim()
+      .min(2, 'Specialization is required')
+      .max(150),
+    yearsOfExperience: z.coerce
+      .number({ invalid_type_error: 'Years of experience must be a number' })
+      .min(0, 'Years of experience cannot be negative')
+      .max(70, 'Years of experience cannot exceed 70'),
+    hospitalName: z
+      .string({ required_error: 'Hospital or clinic name is required' })
+      .trim()
+      .min(2, 'Hospital or clinic name is required')
+      .max(200),
+    hospitalAddress: z
+      .string({ required_error: 'Hospital or clinic address is required' })
+      .trim()
+      .min(5, 'Please enter a complete hospital/clinic address')
+      .max(300),
+    supportedConsultationModes: z
+      .array(z.enum(['CHAT', 'IN_PERSON']))
+      .min(1, 'Select at least one consultation mode')
+      .optional()
+      .default(['IN_PERSON', 'CHAT']),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
 module.exports = {
   patientRegisterSchema,
   pharmacyRegisterSchema,
+  doctorRegisterSchema,
   loginSchema,
   changePasswordSchema,
   formatZodErrors,

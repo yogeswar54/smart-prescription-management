@@ -48,7 +48,7 @@ const inAppNotificationSchema = new mongoose.Schema(
 
     type: {
       type: String,
-      enum: ['MEDICATION_REMINDER', 'SCHEDULE_UPDATE', 'SYSTEM'],
+      enum: ['MEDICATION_REMINDER', 'SCHEDULE_UPDATE', 'SYSTEM', 'PHARMACY_ORDER'],
       default: 'MEDICATION_REMINDER',
     },
     isRead: {

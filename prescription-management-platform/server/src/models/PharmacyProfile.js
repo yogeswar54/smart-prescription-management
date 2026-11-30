@@ -4,8 +4,7 @@ const mongoose = require('mongoose');
  * PharmacyProfile Model
  *
  * Stores pharmacy-specific details separately from the base User model.
- * This keeps the User model clean and allows pharmacy data to grow
- * independently in future phases (inventory, orders, etc.)
+ * Extended in Phase 11 with operational, location, and delivery fields.
  *
  * The `user` field is a 1-to-1 reference to the User document.
  */
@@ -35,6 +34,47 @@ const pharmacyProfileSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Address is required'],
       trim: true,
+    },
+
+    licenseNumber: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    city: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    pinCode: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true,
+    },
+
+    operatingHours: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    deliveryAvailable: {
+      type: Boolean,
+      default: false,
+    },
+
+    serviceableAreas: {
+      type: [String],
+      default: [],
     },
 
     // Approval audit trail — set by admin when approving/suspending

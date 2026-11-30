@@ -83,49 +83,73 @@ const prescriptionSchema = new mongoose.Schema(
       default: '',
     },
 
-    // File Storage Metadata
+    // Phase 10 Doctor Prescription Provenance
+    sourceType: {
+      type: String,
+      enum: ['PATIENT_UPLOADED', 'DOCTOR_ISSUED'],
+      default: 'PATIENT_UPLOADED',
+      index: true,
+    },
+    issuedByDoctor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
+    consultation: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Consultation',
+      default: null,
+      index: true,
+    },
+    doctorApprovalStatus: {
+      type: String,
+      enum: ['NOT_APPLICABLE', 'DOCTOR_ISSUED'],
+      default: 'NOT_APPLICABLE',
+    },
+
+    // File Storage Metadata (optional for structured doctor-issued prescriptions without attachment)
     originalFileName: {
       type: String,
-      required: [true, 'Original file name is required'],
       trim: true,
+      default: '',
     },
     storedFileName: {
       type: String,
-      required: [true, 'Stored file identifier is required'],
       trim: true,
+      default: '',
     },
     storageKey: {
       type: String,
-      required: [true, 'Storage key is required'],
       trim: true,
+      default: '',
       index: true,
     },
     storageProvider: {
       type: String,
-      enum: ['local', 'cloudinary'],
+      enum: ['local', 'cloudinary', 'none'],
       default: 'local',
-      required: true,
     },
     mimeType: {
       type: String,
-      required: [true, 'MIME type is required'],
       trim: true,
+      default: '',
     },
     fileSize: {
       type: Number,
-      required: [true, 'File size in bytes is required'],
-      min: [1, 'File size must be greater than 0'],
+      default: 0,
+      min: [0, 'File size cannot be negative'],
     },
     fileExtension: {
       type: String,
-      required: [true, 'File extension is required'],
       trim: true,
       lowercase: true,
+      default: '',
     },
     fileStorageReference: {
       type: String,
-      required: [true, 'File storage reference path is required'],
       trim: true,
+      default: '',
     },
 
     // Lifecycle Statuses

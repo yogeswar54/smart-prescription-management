@@ -10,6 +10,11 @@ export const authService = {
 
   registerPharmacy: (data) => apiClient.post('/auth/register/pharmacy', data),
 
+  registerDoctor: (formData) =>
+    apiClient.post('/auth/register/doctor', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+
   login: (email, password) => apiClient.post('/auth/login', { email, password }),
 
   logout: () => apiClient.post('/auth/logout'),

@@ -5,7 +5,7 @@ const {
   authorizeRoles,
   checkAccountStatus,
 } = require('../middleware/auth');
-const { prescriptionUploadMiddleware } = require('../middleware/upload');
+const { prescriptionUploadMiddleware, multiDocumentUploadMiddleware } = require('../middleware/upload');
 const { getPatientDashboard } = require('../controllers/patientController');
 const {
   uploadPrescription,
@@ -61,6 +61,26 @@ const {
   getConversationById,
   deleteConversation,
 } = require('../controllers/voiceAssistantController');
+const {
+  listApprovedDoctors,
+  getApprovedDoctorById,
+  createConsultationRequest,
+  getPatientConsultations,
+  getPatientConsultationById,
+  cancelPatientConsultation,
+} = require('../controllers/patientConsultationController');
+const {
+  listApprovedPharmacies,
+  getPharmacyById,
+} = require('../controllers/patientPharmacyController');
+const {
+  createOrder,
+  getPatientOrders,
+  getPatientOrderById,
+  acceptQuotation,
+  rejectQuotation,
+  cancelOrder,
+} = require('../controllers/patientOrderController');
 
 const router = express.Router();
 
@@ -160,6 +180,24 @@ router.post('/voice-assistant/message', ...patientOnly, voiceLimiter, sendVoiceM
 router.get('/voice-assistant/conversations', ...patientOnly, getConversations);
 router.get('/voice-assistant/conversations/:id', ...patientOnly, getConversationById);
 router.delete('/voice-assistant/conversations/:id', ...patientOnly, deleteConversation);
+
+// Phase 10 Patient Doctor Discovery & Consultation Endpoints
+router.get('/doctors', ...patientOnly, listApprovedDoctors);
+router.get('/doctors/:id', ...patientOnly, getApprovedDoctorById);
+router.post('/consultations', ...patientOnly, multiDocumentUploadMiddleware('documents'), createConsultationRequest);
+router.get('/consultations', ...patientOnly, getPatientConsultations);
+router.get('/consultations/:id', ...patientOnly, getPatientConsultationById);
+router.patch('/consultations/:id/cancel', ...patientOnly, cancelPatientConsultation);
+
+// Phase 11 Patient Pharmacy Discovery & Medicine Ordering Endpoints
+router.get('/pharmacies', ...patientOnly, listApprovedPharmacies);
+router.get('/pharmacies/:id', ...patientOnly, getPharmacyById);
+router.post('/orders', ...patientOnly, createOrder);
+router.get('/orders', ...patientOnly, getPatientOrders);
+router.get('/orders/:id', ...patientOnly, getPatientOrderById);
+router.post('/orders/:id/accept-quotation', ...patientOnly, acceptQuotation);
+router.post('/orders/:id/reject-quotation', ...patientOnly, rejectQuotation);
+router.post('/orders/:id/cancel', ...patientOnly, cancelOrder);
 
 // RBAC test endpoint
 router.get('/protected', ...patientOnly, (req, res) => {

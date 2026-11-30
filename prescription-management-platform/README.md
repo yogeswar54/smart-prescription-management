@@ -1,6 +1,6 @@
 # 🏥 AI-Powered Multilingual Prescription Intelligence and Smart Medication Management Platform
 
-![Phase](https://img.shields.io/badge/Phase-9%20Complete-brightgreen)
+![Phase](https://img.shields.io/badge/Phase-11%20Complete-brightgreen)
 ![Node](https://img.shields.io/badge/Node.js-18%2B-green)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![React](https://img.shields.io/badge/React-18-61DAFB)
@@ -549,6 +549,18 @@ curl http://localhost:8000/health
 | Patient Voice Assistant UI | ✅ Done | `/patient/voice-assistant` — Mic states, editable transcript, text fallback, Play/Pause/Stop |
 | Safe Navigation Allowlist | ✅ Done | Predefined actions only (`OPEN_PRESCRIPTIONS`, `OPEN_MEDICATION_SCHEDULE`, etc.) |
 | Phase 9 Server Tests | ✅ Done | 48 total Node.js tests pass (3 new Phase 9 voice assistant & security tests) |
+
+#### Phase 10: Doctor Module, Consultations & Prescriptions
+
+| Component | Status | Details |
+|-----------|--------|---------|
+| `DOCTOR` Role & Auth Integration | ✅ Done | Registration (`/auth/register/doctor`) with `PENDING_APPROVAL`, Doctor Login, JWT & `checkAccountStatus` |
+| `DoctorProfile` & `DoctorAvailability` | ✅ Done | Medical reg #, specialization, private verification docs, weekly slots, admin audit trail |
+| Admin Doctor Verification | ✅ Done | `/admin/doctors` — inspect private docs, approve, reject with reason, suspend |
+| Patient Discovery & Consultations | ✅ Done | `/patient/doctors` — search/filter approved doctors, explicit consent to share prescriptions |
+| Doctor Portal Suite | ✅ Done | Dashboard, Consultation Requests, My Patients, Create/Upload Prescriptions, History, Availability, Notifications, Profile |
+| Provenance & Pipeline Integration | ✅ Done | `DOCTOR_ISSUED` vs `PATIENT_UPLOADED` provenance; integrates with Phase 5/6/7 OCR, Explanation & Scheduling |
+| Phase 10 Server Tests | ✅ Done | 54 total Node.js tests pass (6 new Phase 10 doctor, consultation & RBAC tests) |
 
 ### 🚧 Planned for Future Phases
 

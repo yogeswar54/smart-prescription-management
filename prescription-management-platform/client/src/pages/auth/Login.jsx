@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 const ROLE_HOME = {
   PATIENT: '/patient/dashboard',
   PHARMACY: '/pharmacy/dashboard',
+  DOCTOR: '/doctor/dashboard',
   ADMIN: '/admin/dashboard',
 }
 
@@ -134,13 +135,20 @@ export default function Login() {
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center mb-3">
             Instant Demo Access
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             <button
               type="button"
               onClick={() => handleDemoLogin('PATIENT')}
               className="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg transition text-center"
             >
               Patient
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDemoLogin('DOCTOR')}
+              className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg transition text-center"
+            >
+              Doctor
             </button>
             <button
               type="button"
@@ -165,6 +173,16 @@ export default function Login() {
             New patient?{' '}
             <Link to="/auth/register/patient" className="text-blue-600 hover:underline font-medium">
               Create account
+            </Link>
+          </p>
+          <p>
+            Medical practitioner?{' '}
+            <Link to="/auth/register/doctor" className="text-teal-700 hover:underline font-medium">
+              Doctor registration
+            </Link>
+            {' · '}
+            <Link to="/auth/login/doctor" className="text-teal-700 hover:underline font-medium">
+              Doctor login
             </Link>
           </p>
           <p>
