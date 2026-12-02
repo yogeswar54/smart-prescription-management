@@ -7,24 +7,33 @@ import PageHeader from '../../components/common/PageHeader'
 import StatCard from '../../components/common/StatCard'
 import EmptyState from '../../components/common/EmptyState'
 import LoadingState from '../../components/common/LoadingState'
+import ErrorState from '../../components/common/ErrorState'
 
 export default function PharmacyDashboard() {
   const { user } = useAuth()
   const [data, setData] = useState(null)
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notificationError, setNotificationError] = useState('')
 
   const loadDashboard = useCallback(async () => {
     try {
       setLoading(true)
+      setError('')
       const [dashRes, notifRes] = await Promise.all([
         dashboardService.getPharmacyDashboard(),
         pharmacyOrderService.getPharmacyNotifications(),
       ])
-      setData(dashRes.data?.data || null)
-      setNotifications(notifRes.data?.data?.notifications || [])
+      const dashboard = dashRes.data?.data
+      const nextNotifications = notifRes.data?.data?.notifications
+      if (!dashboard?.stats || !Array.isArray(dashboard.recentRequests) || !Array.isArray(nextNotifications)) {
+        throw new Error('The pharmacy dashboard returned incomplete data.')
+      }
+      setData(dashboard)
+      setNotifications(nextNotifications)
     } catch (err) {
-      console.warn('Pharmacy dashboard error:', err.message)
+      setError(err?.response?.data?.message || 'Could not load the pharmacy dashboard. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -38,24 +47,16 @@ export default function PharmacyDashboard() {
     try {
       await pharmacyOrderService.markPharmacyNotificationRead(id)
       setNotifications((prev) => prev.map((n) => (n._id === id ? { ...n, isRead: true } : n)))
-    } catch {
-      // ignore
+      setNotificationError('')
+    } catch (err) {
+      setNotificationError(err?.response?.data?.message || 'Could not mark the notification as read.')
     }
   }
 
   if (loading) return <LoadingState message="Loading pharmacy dashboard..." />
+  if (error) return <ErrorState title="Dashboard unavailable" message={error} onRetry={loadDashboard} />
 
-  const stats = data?.stats || {
-    totalRequests: 0,
-    pendingRequests: 0,
-    acceptedOrders: 0,
-    ordersPreparing: 0,
-    outForDelivery: 0,
-    deliveredOrders: 0,
-    rejectedOrCancelled: 0,
-    totalInventory: 0,
-    lowStockCount: 0,
-  }
+  const stats = data.stats
 
   const pharmacyName = data?.pharmacyName || user?.name || 'Authorized Pharmacy'
   const accountStatus = data?.accountStatus || user?.accountStatus || 'ACTIVE'
@@ -141,6 +142,9 @@ export default function PharmacyDashboard() {
         {/* Notifications */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
           <h3 className="text-sm font-extrabold text-gray-900">Notifications</h3>
+          {notificationError && (
+            <p role="alert" className="text-xs text-red-700">{notificationError}</p>
+          )}
           {notifications.length === 0 ? (
             <EmptyState
               icon="🔔"

@@ -9,6 +9,7 @@ import json
 from typing import Optional
 from fastapi import APIRouter, File, UploadFile, Form, HTTPException, status
 
+from app.core.config import settings
 from app.core.logging import logger
 from app.schemas.extraction import PrescriptionAnalysisResponse
 from app.services.document_loader import DocumentLoaderService
@@ -29,11 +30,17 @@ async def analyze_prescription(
     metadata: Optional[str] = Form(None, description="Optional JSON metadata"),
 ):
     started_at = datetime.now(timezone.utc).isoformat()
-    logger.info(f"Received prescription analysis request: filename='{file.filename}', mime='{file.content_type}'")
+    logger.info("Received prescription analysis request (mime=%s)", file.content_type or "unknown")
 
     try:
         # 1. Read file bytes
-        file_bytes = await file.read()
+        max_file_size_bytes = settings.max_file_size_mb * 1024 * 1024
+        file_bytes = await file.read(max_file_size_bytes + 1)
+        if len(file_bytes) > max_file_size_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Document exceeds the maximum allowed size of {settings.max_file_size_mb} MB.",
+            )
         if not file_bytes:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -96,8 +103,8 @@ async def analyze_prescription(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Unexpected error during prescription analysis: {e}", exc_info=True)
+        logger.error("Unexpected error during prescription analysis (%s)", type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Prescription intelligence processing failed: {str(e)}",
+            detail="Prescription intelligence processing failed. Please try again later.",
         )

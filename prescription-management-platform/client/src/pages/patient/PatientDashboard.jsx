@@ -1,50 +1,52 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { dashboardService } from '../../services/dashboardService'
 import PageHeader from '../../components/common/PageHeader'
 import StatCard from '../../components/common/StatCard'
 import EmptyState from '../../components/common/EmptyState'
+import ErrorState from '../../components/common/ErrorState'
+import LoadingState from '../../components/common/LoadingState'
 
 export default function PatientDashboard() {
   const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
-    async function loadDashboard() {
-      try {
-        setLoading(true)
-        const res = await dashboardService.getPatientDashboard()
-        setData(res.data.data)
-      } catch (err) {
-        console.warn('Patient dashboard API fallback to default empty state:', err.message)
-        setData({
-          stats: {
-            totalPrescriptions: 0,
-            activeMedications: 0,
-            todayReminders: 0,
-            completedReminders: 0,
-          },
-          recentPrescriptions: [],
-          todaySchedule: [],
-        })
-      } finally {
-        setLoading(false)
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError('')
+      const res = await dashboardService.getPatientDashboard()
+      const dashboard = res.data?.data
+      if (
+        !dashboard?.stats ||
+        !Array.isArray(dashboard.recentPrescriptions) ||
+        !Array.isArray(dashboard.todaySchedule)
+      ) {
+        throw new Error('The patient dashboard returned incomplete data.')
       }
+      setData(dashboard)
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not load your dashboard. Please try again.')
+    } finally {
+      setLoading(false)
     }
-    loadDashboard()
   }, [])
 
-  const stats = data?.stats || {
-    totalPrescriptions: 0,
-    activeMedications: 0,
-    todayReminders: 0,
-    completedReminders: 0,
+  useEffect(() => {
+    loadDashboard()
+  }, [loadDashboard])
+
+  if (loading) return <LoadingState message="Loading your dashboard..." />
+  if (error) {
+    return <ErrorState title="Dashboard unavailable" message={error} onRetry={loadDashboard} />
   }
 
-  const recentPrescriptions = data?.recentPrescriptions || []
-  const todaySchedule = data?.todaySchedule || []
+  const stats = data.stats
+  const recentPrescriptions = data.recentPrescriptions
+  const todaySchedule = data.todaySchedule
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">

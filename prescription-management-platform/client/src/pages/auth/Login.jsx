@@ -10,7 +10,7 @@ const ROLE_HOME = {
 }
 
 export default function Login() {
-  const { login, demoLogin } = useAuth()
+  const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -18,12 +18,6 @@ export default function Login() {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  function handleDemoLogin(role) {
-    const demoUser = demoLogin(role)
-    const dest = location.state?.from?.pathname || ROLE_HOME[demoUser.role] || '/'
-    navigate(dest, { replace: true })
-  }
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -130,45 +124,8 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Quick Demo Access (for college presentation and evaluation) */}
-        <div className="mt-6 pt-5 border-t border-gray-100">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center mb-3">
-            Instant Demo Access
-          </p>
-          <div className="grid grid-cols-4 gap-2">
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('PATIENT')}
-              className="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg transition text-center"
-            >
-              Patient
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('DOCTOR')}
-              className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg transition text-center"
-            >
-              Doctor
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('PHARMACY')}
-              className="py-1.5 px-2 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold rounded-lg transition text-center"
-            >
-              Pharmacy
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('ADMIN')}
-              className="py-1.5 px-2 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold rounded-lg transition text-center"
-            >
-              Admin
-            </button>
-          </div>
-        </div>
-
         {/* Links */}
-        <div className="mt-6 text-center space-y-2 text-sm text-gray-600">
+        <div className="mt-6 pt-5 border-t border-gray-100 text-center space-y-2 text-sm text-gray-600">
           <p>
             New patient?{' '}
             <Link to="/auth/register/patient" className="text-blue-600 hover:underline font-medium">

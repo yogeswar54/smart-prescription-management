@@ -6,6 +6,8 @@ import { doctorService } from '../../services/doctorService'
 import PageHeader from '../../components/common/PageHeader'
 import StatCard from '../../components/common/StatCard'
 import EmptyState from '../../components/common/EmptyState'
+import ErrorState from '../../components/common/ErrorState'
+import LoadingState from '../../components/common/LoadingState'
 
 export default function DoctorDashboard() {
   const { user } = useAuth()
@@ -19,7 +21,11 @@ export default function DoctorDashboard() {
       setLoading(true)
       setError('')
       const res = await doctorService.getDashboard()
-      setData(res.data.data)
+      const dashboard = res.data?.data
+      if (!dashboard?.stats || !Array.isArray(dashboard.recentConsultations)) {
+        throw new Error('The doctor dashboard returned incomplete data.')
+      }
+      setData(dashboard)
     } catch (err) {
       setError(err?.response?.data?.message || 'Could not load doctor dashboard.')
     } finally {
@@ -31,14 +37,13 @@ export default function DoctorDashboard() {
     loadDashboard()
   }, [loadDashboard])
 
-  const stats = data?.stats || {
-    totalConsultations: 0,
-    pendingRequests: 0,
-    acceptedConsultations: 0,
-    completedConsultations: 0,
-    totalPatientsConsulted: 0,
+  if (loading) return <LoadingState message={t('loadingDoctorDashboard') || 'Loading doctor dashboard...'} />
+  if (error) {
+    return <ErrorState title="Dashboard unavailable" message={error} onRetry={loadDashboard} />
   }
-  const recent = data?.recentConsultations || []
+
+  const stats = data.stats
+  const recent = data.recentConsultations
 
   return (
     <div className="space-y-6">
@@ -56,12 +61,6 @@ export default function DoctorDashboard() {
           </Link>
         }
       />
-
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
-          {error}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard title={t('totalConsultations') || 'Total Requests'} value={stats.totalConsultations} icon="📋" color="blue" loading={loading} />

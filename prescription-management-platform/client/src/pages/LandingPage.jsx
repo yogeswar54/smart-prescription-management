@@ -5,7 +5,7 @@ import { checkBackendHealth } from '../services/healthService.js'
 const features = [
   {
     title: 'Upload Prescriptions',
-    description: "Securely upload your doctor's prescription. We use advanced OCR to read and extract all medication details accurately.",
+    description: "Securely upload your doctor's prescription. OCR helps extract visible details for you to review against the original.",
     icon: '📄',
   },
   {
@@ -20,7 +20,7 @@ const features = [
   },
   {
     title: 'Multilingual Support',
-    description: 'Interact in your preferred Indian language. Full support for Hindi, Tamil, Telugu, Kannada, Bengali, and Marathi.',
+    description: 'Read patient-facing guidance in English, Telugu, Hindi, Tamil, Kannada, or Malayalam.',
     icon: '🌐',
   },
 ]

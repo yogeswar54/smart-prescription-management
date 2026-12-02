@@ -13,7 +13,6 @@ async function getHealth(req, res) {
     service: 'prescription-platform-server',
     status: 'running',
     version: '1.0.0',
-    phase: 'Phase 1 — Foundation',
     timestamp: new Date().toISOString(),
     database: {
       status: dbStatus,

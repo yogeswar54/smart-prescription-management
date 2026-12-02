@@ -1,42 +1,56 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { dashboardService } from '../../services/dashboardService'
+import { checkBackendHealth, checkAiServiceHealth } from '../../services/healthService'
 import PageHeader from '../../components/common/PageHeader'
 import StatCard from '../../components/common/StatCard'
 import EmptyState from '../../components/common/EmptyState'
+import ErrorState from '../../components/common/ErrorState'
+import LoadingState from '../../components/common/LoadingState'
 
 export default function AdminDashboard() {
   const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [serviceHealth, setServiceHealth] = useState(null)
+  const [healthError, setHealthError] = useState('')
   const [actionMessage, setActionMessage] = useState('')
 
-  async function loadDashboard() {
+  const loadDashboard = useCallback(async () => {
     try {
       setLoading(true)
+      setError('')
       const res = await dashboardService.getAdminDashboard()
-      setData(res.data.data)
+      const dashboard = res.data?.data
+      if (
+        !dashboard?.stats ||
+        !Array.isArray(dashboard.recentUsers) ||
+        !Array.isArray(dashboard.pendingPharmacies)
+      ) {
+        throw new Error('The admin dashboard returned incomplete data.')
+      }
+      setData(dashboard)
+
+      try {
+        const [backend, ai] = await Promise.all([checkBackendHealth(), checkAiServiceHealth()])
+        setServiceHealth({ backend, ai })
+        setHealthError('')
+      } catch {
+        setServiceHealth(null)
+        setHealthError('Service health could not be checked.')
+      }
     } catch (err) {
-      console.warn('Admin dashboard API fallback to default empty state:', err.message)
-      setData({
-        stats: {
-          totalUsers: 0,
-          registeredPatients: 0,
-          registeredPharmacies: 0,
-          pendingApprovals: 0,
-        },
-        recentUsers: [],
-        pendingPharmacies: [],
-      })
+      setError(err?.response?.data?.message || 'Could not load the admin dashboard. Please try again.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     loadDashboard()
-  }, [])
+  }, [loadDashboard])
 
   async function handleApprovePharmacy(id) {
     try {
@@ -49,15 +63,12 @@ export default function AdminDashboard() {
     }
   }
 
-  const stats = data?.stats || {
-    totalUsers: 0,
-    registeredPatients: 0,
-    registeredPharmacies: 0,
-    pendingApprovals: 0,
-  }
+  if (loading) return <LoadingState message="Loading admin dashboard..." />
+  if (error) return <ErrorState title="Dashboard unavailable" message={error} onRetry={loadDashboard} />
 
-  const recentUsers = data?.recentUsers || []
-  const pendingPharmacies = data?.pendingPharmacies || []
+  const stats = data.stats
+  const recentUsers = data.recentUsers
+  const pendingPharmacies = data.pendingPharmacies
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
@@ -93,7 +104,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* 3. Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
         <StatCard
           title="Total Users"
           value={stats.totalUsers}
@@ -119,13 +130,21 @@ export default function AdminDashboard() {
           loading={loading}
         />
         <StatCard
+          title="Registered Doctors"
+          value={stats.registeredDoctors}
+          icon="🩺"
+          color="teal"
+          subtitle="Medical practitioners"
+          loading={loading}
+        />
+        <StatCard
           title="Pending Approvals"
           value={stats.pendingApprovals}
           icon="⏳"
           color="amber"
           badge={stats.pendingApprovals > 0 ? 'Action Needed' : 'Cleared'}
           badgeColor={stats.pendingApprovals > 0 ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}
-          subtitle="Pharmacies awaiting review"
+          subtitle={`${stats.pendingDoctorApprovals} doctors; ${stats.pendingApprovals - stats.pendingDoctorApprovals} pharmacies`}
           loading={loading}
         />
       </div>
@@ -200,7 +219,7 @@ export default function AdminDashboard() {
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-base font-bold text-gray-900">Recent User Registrations</h3>
-                <p className="text-xs text-gray-500">Latest platform accounts created</p>
+                <p className="text-xs text-gray-500">Latest accounts across all roles</p>
               </div>
               <Link to="/admin/users" className="text-xs font-semibold text-purple-600 hover:text-purple-700">
                 View all users →
@@ -279,23 +298,36 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* System Activity Overview */}
+          {/* Live Service Health */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-3">
-            <h3 className="text-base font-bold text-gray-900 mb-1">Recent System Activity</h3>
-            <p className="text-xs text-gray-500 mb-3">Service heartbeats and security events</p>
+            <h3 className="text-base font-bold text-gray-900 mb-1">Service Health</h3>
+            <p className="text-xs text-gray-500 mb-3">Live health-check results</p>
+            {healthError && <p role="alert" className="text-xs text-red-700">{healthError}</p>}
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50">
-                <span className="text-gray-700 font-medium">FastAPI AI Microservice</span>
-                <span className="text-green-600 font-bold">● Connected</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50">
-                <span className="text-gray-700 font-medium">Express.js API Router</span>
-                <span className="text-green-600 font-bold">● Healthy</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50">
-                <span className="text-gray-700 font-medium">JWT Token Rotation</span>
-                <span className="text-blue-600 font-bold">● Active</span>
-              </div>
+              {[
+                {
+                  label: 'Express API',
+                  value: serviceHealth?.backend?.status === 'running' ? 'Healthy' : 'Unavailable',
+                  healthy: serviceHealth?.backend?.status === 'running',
+                },
+                {
+                  label: 'MongoDB',
+                  value: serviceHealth?.backend?.database?.status || 'Unknown',
+                  healthy: serviceHealth?.backend?.database?.connected === true,
+                },
+                {
+                  label: 'FastAPI AI service',
+                  value: serviceHealth?.ai?.aiService?.reachable ? 'Available' : 'Unavailable',
+                  healthy: serviceHealth?.ai?.aiService?.reachable === true,
+                },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50">
+                  <span className="text-gray-700 font-medium">{item.label}</span>
+                  <span className={`font-bold ${item.healthy ? 'text-green-600' : 'text-red-600'}`}>
+                    ● {item.value}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

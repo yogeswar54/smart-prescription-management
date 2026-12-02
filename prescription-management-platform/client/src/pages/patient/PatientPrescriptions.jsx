@@ -1,30 +1,36 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { prescriptionService } from '../../services/prescriptionService'
 import PageHeader from '../../components/common/PageHeader'
 import EmptyState from '../../components/common/EmptyState'
+import ErrorState from '../../components/common/ErrorState'
 
 export default function PatientPrescriptions() {
   const [prescriptions, setPrescriptions] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [error, setError] = useState('')
 
-  async function loadPrescriptions() {
+  const loadPrescriptions = useCallback(async () => {
     try {
       setLoading(true)
+      setError('')
       const res = await prescriptionService.getMyPrescriptions()
-      setPrescriptions(res.data.data.prescriptions || [])
+      const results = res.data?.data?.prescriptions
+      if (!Array.isArray(results)) {
+        throw new Error('The prescription list returned incomplete data.')
+      }
+      setPrescriptions(results)
     } catch (err) {
-      console.warn('Prescriptions fetch fallback:', err.message)
-      setPrescriptions([])
+      setError(err?.response?.data?.message || 'Could not load your prescriptions. Please try again.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     loadPrescriptions()
-  }, [])
+  }, [loadPrescriptions])
 
   const filtered = prescriptions.filter((rx) => {
     const q = searchTerm.toLowerCase()
@@ -76,6 +82,8 @@ export default function PatientPrescriptions() {
           <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs text-gray-500 font-medium">Loading your prescriptions…</p>
         </div>
+      ) : error ? (
+        <ErrorState title="Prescriptions unavailable" message={error} onRetry={loadPrescriptions} />
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-3xl border border-gray-100 shadow-xs p-8">
           <EmptyState

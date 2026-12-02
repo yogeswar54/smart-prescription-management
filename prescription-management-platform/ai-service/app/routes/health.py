@@ -6,6 +6,8 @@ that the AI service is running.
 from fastapi import APIRouter
 from datetime import datetime, timezone
 
+from app.core.config import settings
+
 router = APIRouter()
 
 
@@ -22,14 +24,12 @@ async def health_check():
         "success": True,
         "service": "mediscript-ai-service",
         "status": "running",
-        "version": "0.1.0",
-        "phase": "Phase 1 — Foundation",
+        "version": settings.app_version,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "environment": "development",
+        "environment": settings.environment,
         "capabilities": {
-            "ocr": "not_implemented",
-            "extraction": "not_implemented",
-            "explanation": "not_implemented",
-            "multilingual": "not_implemented",
+            "prescription_analysis": "available",
+            "multilingual_explanations": "available",
+            "voice_assistant": "available",
         },
     }

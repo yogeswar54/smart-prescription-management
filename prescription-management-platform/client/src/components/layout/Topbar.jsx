@@ -9,9 +9,7 @@ export default function Topbar({ onMenuToggle }) {
   const navigate = useNavigate()
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [notificationOpen, setNotificationOpen] = useState(false)
   const dropdownRef = useRef(null)
-  const notificationRef = useRef(null)
 
   // Derive human-readable page name from path
   const pathParts = location.pathname.split('/').filter(Boolean)
@@ -25,9 +23,6 @@ export default function Topbar({ onMenuToggle }) {
     function handleClickOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false)
-      }
-      if (notificationRef.current && !notificationRef.current.contains(e.target)) {
-        setNotificationOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -69,33 +64,10 @@ export default function Topbar({ onMenuToggle }) {
         </div>
       </div>
 
-      {/* Right: Language selector, Notification & Profile dropdown */}
+      {/* Right: Language selector & Profile dropdown */}
       <div className="flex items-center gap-3">
         <div className="hidden sm:block">
           <LanguageSelector />
-        </div>
-
-        {/* Notifications Icon (UI placeholder for future phase alerts) */}
-        <div className="relative" ref={notificationRef}>
-          <button
-            onClick={() => setNotificationOpen(!notificationOpen)}
-            title="Notifications"
-            className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-100 flex items-center justify-center text-gray-600 transition"
-          >
-            <span>🔔</span>
-          </button>
-
-          {notificationOpen && (
-            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 z-50 animate-in fade-in zoom-in-95">
-              <div className="flex justify-between items-center mb-2 pb-2 border-b border-gray-100">
-                <span className="text-xs font-bold text-gray-800">Notifications</span>
-                <span className="text-[10px] text-gray-400 font-medium">0 unread</span>
-              </div>
-              <p className="text-xs text-gray-500 text-center py-4">
-                No active notifications. Dose reminders and alerts will appear here.
-              </p>
-            </div>
-          )}
         </div>
 
         {/* User Profile dropdown */}

@@ -77,41 +77,6 @@ export function AuthProvider({ children }) {
     return loggedInUser // return so the caller can redirect based on role
   }, [])
 
-  const demoLogin = useCallback((role = 'PATIENT') => {
-    const mockUsers = {
-      PATIENT: {
-        id: 'demo-patient-1',
-        name: 'Sunita Sharma (Demo Patient)',
-        email: 'patient@mediscript.ai',
-        role: 'PATIENT',
-        preferredLanguage: 'hi',
-        accountStatus: 'ACTIVE',
-      },
-      PHARMACY: {
-        id: 'demo-pharmacy-1',
-        name: 'Apollo Chemist (Demo Pharmacy)',
-        email: 'pharmacy@mediscript.ai',
-        role: 'PHARMACY',
-        preferredLanguage: 'en',
-        accountStatus: 'ACTIVE',
-      },
-      ADMIN: {
-        id: 'demo-admin-1',
-        name: 'System Admin (Demo)',
-        email: 'admin@mediscript.ai',
-        role: 'ADMIN',
-        preferredLanguage: 'en',
-        accountStatus: 'ACTIVE',
-      },
-    }
-
-    const demoUser = mockUsers[role] || mockUsers.PATIENT
-    const demoToken = 'demo-jwt-token-' + role.toLowerCase()
-    setUser(demoUser)
-    setAccessToken(demoToken)
-    return demoUser
-  }, [])
-
   const logout = useCallback(async () => {
     try {
       await authService.logout()
@@ -127,7 +92,6 @@ export function AuthProvider({ children }) {
     accessToken,
     loading,
     login,
-    demoLogin,
     logout,
     isAuthenticated: !!user,
   }

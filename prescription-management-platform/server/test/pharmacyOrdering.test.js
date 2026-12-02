@@ -7,6 +7,7 @@ const { PharmacyOrder, ORDER_STATUSES, VALID_STATUS_TRANSITIONS } = require('../
 const { PharmacyProfile } = require('../src/models/PharmacyProfile');
 const Prescription = require('../src/models/Prescription');
 const InAppNotification = require('../src/models/InAppNotification');
+const { User } = require('../src/models/User');
 const { authorizeRoles, checkAccountStatus } = require('../src/middleware/auth');
 const { resolveStockStatus } = require('../src/controllers/pharmacyInventoryController');
 
@@ -122,7 +123,7 @@ test.describe('Phase 11 Pharmacy Ordering, Inventory & Delivery Management', () 
     assert.deepEqual(VALID_STATUS_TRANSITIONS.CANCELLED, []);
   });
 
-  test('6. RBAC and account status middleware block unapproved pharmacies and cross-role access', () => {
+  test('6. RBAC and account status middleware block unapproved pharmacies and cross-role access', async () => {
     const pharmacyGuard = authorizeRoles('PHARMACY');
     let statusCalled = null;
     const mockRes = {
@@ -141,16 +142,31 @@ test.describe('Phase 11 Pharmacy Ordering, Inventory & Delivery Management', () 
 
     // Pending approval pharmacy -> 403 from checkAccountStatus
     statusCalled = null;
-    checkAccountStatus({ user: { role: 'PHARMACY', accountStatus: 'PENDING_APPROVAL' } }, mockRes, () => {
+    await checkAccountStatus({ user: { role: 'PHARMACY', accountStatus: 'PENDING_APPROVAL' } }, mockRes, () => {
       throw new Error('Should not call next for PENDING_APPROVAL pharmacy');
     });
     assert.equal(statusCalled, 403);
 
     // Active pharmacy -> next() called
     let nextCalled = false;
-    checkAccountStatus({ user: { role: 'PHARMACY', accountStatus: 'ACTIVE' } }, mockRes, () => {
-      nextCalled = true;
+    const originalFindById = User.findById;
+    User.findById = () => ({
+      select() {
+        return this;
+      },
+      lean: async () => ({ role: 'PHARMACY', accountStatus: 'ACTIVE' }),
     });
+    try {
+      await checkAccountStatus(
+        { user: { sub: pharmacyId.toString(), role: 'PHARMACY', accountStatus: 'ACTIVE' } },
+        mockRes,
+        () => {
+          nextCalled = true;
+        }
+      );
+    } finally {
+      User.findById = originalFindById;
+    }
     assert.equal(nextCalled, true);
   });
 

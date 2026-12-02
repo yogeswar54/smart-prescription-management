@@ -9,8 +9,10 @@ from PIL import Image, ImageDraw
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.core.config import settings
 from app.services.document_loader import DocumentLoaderService
 from app.services.image_preprocessor import ImagePreprocessorService
+from app.services.ocr_service import OcrEngineFactory
 from app.services.prescription_parser import PrescriptionParser
 from app.services.confidence_service import ConfidenceService
 from app.schemas.ocr import OCRResult, OCRPage, OCRLine
@@ -170,3 +172,29 @@ class TestFastApiEndpoint:
         assert "extractedMedicines" in data
         assert data["pageCount"] == 1
         assert "disclaimer" in data
+
+    def test_analyze_endpoint_rejects_oversized_upload(self, monkeypatch):
+        monkeypatch.setattr(settings, "max_file_size_mb", 0)
+        client = TestClient(app)
+        response = client.post(
+            "/api/v1/prescription/analyze",
+            files={"file": ("prescription.png", b"x", "image/png")},
+        )
+
+        assert response.status_code == 413
+        assert response.json()["detail"] == "Document exceeds the maximum allowed size of 0 MB."
+
+    def test_analyze_endpoint_does_not_expose_internal_errors(self, monkeypatch):
+        def raise_provider_error():
+            raise RuntimeError("private provider details")
+
+        monkeypatch.setattr(OcrEngineFactory, "get_engine", staticmethod(raise_provider_error))
+        client = TestClient(app)
+        response = client.post(
+            "/api/v1/prescription/analyze",
+            files={"file": ("prescription.png", create_test_image(), "image/png")},
+        )
+
+        assert response.status_code == 500
+        assert response.json()["detail"] == "Prescription intelligence processing failed. Please try again later."
+        assert "private provider details" not in response.text

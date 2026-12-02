@@ -9,3 +9,8 @@ export async function checkBackendHealth() {
   const response = await apiClient.get('/health')
   return response.data
 }
+
+export async function checkAiServiceHealth() {
+  const response = await apiClient.get('/ai/health')
+  return response.data
+}
